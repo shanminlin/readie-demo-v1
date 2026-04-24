@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Readie — Demo · Push to Prod 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --paper: #f5f0e8;
+    --cream: #ede7d5;
+    --accent: #e8431a;
+    --accent2: #2563d4;
+    --gold: #c9a84c;
+    --muted: #6b6355;
+    --card: #ffffff;
+    --border: rgba(10,10,10,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ink);
+    font-family: 'Instrument Sans', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: difference;
+  }
+
+  /* ── SCENES ── */
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .scene.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── SCENE 0: COLD OPEN ── */
+  #s0 {
+    background: var(--ink);
+    flex-direction: column;
+    gap: 0;
+  }
+  .cold-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 50%, #1a1008 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.02) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.02) 40px);
+  }
+  .cold-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.3s forwards;
+  }
+  .cold-headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 10vw, 120px);
+    color: var(--paper);
+    line-height: 0.9;
+    text-align: center;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.6s forwards;
+  }
+  .cold-headline em {
+    font-style: normal;
+    color: var(--accent);
+    display: block;
+  }
+  .cold-sub {
+    font-size: 18px;
+    color: var(--muted);
+    margin-top: 28px;
+    text-align: center;
+    max-width: 440px;
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1s forwards;
+  }
+  .cold-sub strong { color: var(--paper); font-weight: 500; }
+
+  .cold-cta {
+    margin-top: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.4s forwards;
+  }
+  .play-btn {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .play-btn:hover { transform: scale(1.1); box-shadow: 0 0 0 12px rgba(232,67,26,0.15); }
+  .play-btn svg { margin-left: 3px; }
+  .play-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ── SCENE 1: PROBLEM ── */
+  #s1 {
+    background: var(--paper);
+    flex-direction: column;
+  }
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  .problem-quad {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    background: var(--cream);
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .active .problem-quad:nth-child(1) { transition-delay: 0.1s; }
+  .active .problem-quad:nth-child(2) { transition-delay: 0.25s; }
+  .active .problem-quad:nth-child(3) { transition-delay: 0.4s; }
+  .active .problem-quad:nth-child(4) { transition-delay: 0.55s; }
+  .active .problem-quad { opacity: 1; transform: scale(1); }
+
+  .problem-quad .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 100px;
+    line-height: 1;
+    color: rgba(10,10,10,0.06);
+    position: absolute;
+    top: 20px; right: 20px;
+  }
+  .problem-quad .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .problem-quad h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--ink);
+    line-height: 1.2;
+    font-style: italic;
+  }
+  .problem-quad p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+  .prob-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 140px; height: 140px;
+    background: var(--ink);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: opacity 0.5s ease 0.7s;
+  }
+  .active .prob-center { opacity: 1; }
+  .prob-center-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    color: var(--paper);
+    letter-spacing: 0.1em;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .prob-center-text em { color: var(--accent); font-style: normal; display: block; font-size: 22px; }
+
+  /* ── SCENE 2: PRODUCT DEMO ── */
+  #s2 {
+    background: var(--paper);
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+  }
+  .demo-shell {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    height: 100%;
+    width: 100%;
+  }
+  .demo-sidebar {
+    background: var(--ink);
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .sidebar-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--paper);
+    letter-spacing: 0.05em;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sidebar-logo .dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+  .sidebar-section {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+    margin-top: 16px;
+    margin-bottom: 4px;
+  }
+  .sidebar-item {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sidebar-item:hover, .sidebar-item.active {
+    background: rgba(255,255,255,0.07);
+    color: var(--paper);
+  }
+  .sidebar-item.active { background: rgba(232,67,26,0.15); color: var(--accent); }
+  .sidebar-item .icon { font-size: 15px; }
+
+  .demo-main {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .demo-topbar {
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+  }
+  .demo-topbar h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--ink);
+  }
+  .demo-topbar .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .badge.live { background: var(--accent); color: white; border-color: var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+  .demo-content {
+    flex: 1;
+    overflow: auto;
+    padding: 32px;
+    background: var(--paper);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-content: start;
+  }
+
+  .source-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .source-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); transform: translateY(-1px); }
+  .source-card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232,67,26,0.1); }
+  .source-card .card-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .source-card .card-title { font-weight: 600; font-size: 14px; color: var(--ink); margin-bottom: 6px; }
+  .source-card .card-preview { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .source-card .card-check {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .source-card.selected .card-check { opacity: 1; }
+
+  /* ── SCENE 3: BRIEF OUTPUT ── */
+  #s3 {
+    background: var(--paper);
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .brief-shell {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    height: 100%;
+  }
+  .brief-sidebar {
+    background: white;
+    border-right: 1px solid var(--border);
+    padding: 32px 24px;
+  }
+  .brief-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: var(--ink);
+    margin-bottom: 32px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .brief-logo .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+  .meeting-type-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .meeting-type-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    text-align: left;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+    transition: all 0.2s;
+    font-family: 'Instrument Sans', sans-serif;
+  }
+  .meeting-type-btn:hover { background: var(--cream); }
+  .meeting-type-btn.active { background: var(--ink); color: white; border-color: var(--ink); }
+  .meeting-type-btn .mt-icon { font-size: 16px; }
+
+  .brief-main {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .brief-topbar {
+    padding: 20px 36px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+  }
+  .brief-title-area h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .brief-title-area p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .generate-btn {
+    padding: 10px 24px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Instrument Sans', sans-serif;
+    letter-spacing: 0.02em;
+    transition: all 0.2s;
+  }
+  .generate-btn:hover { background: #d63a15; transform: translateY(-1px); }
+
+  .brief-output {
+    flex: 1;
+    overflow: auto;
+    padding: 36px;
+    background: var(--paper);
+  }
+  .brief-doc {
+    max-width: 680px;
+    margin: 0 auto;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.06);
+  }
+  .brief-doc-header {
+    padding: 32px 40px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .brief-doc-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .brief-doc-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--paper);
+    font-style: italic;
+    line-height: 1.2;
+  }
+  .brief-doc-meta {
+    margin-top: 16px;
+    display: flex; gap: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(245,240,232,0.4);
+    letter-spacing: 0.1em;
+  }
+  .brief-doc-body { padding: 36px 40px; }
+  .brief-section { margin-bottom: 28px; }
+  .brief-section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .brief-section h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .brief-section p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .risk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    margin: 4px 4px 4px 0;
+  }
+  .risk-high { background: #fef2f0; color: var(--accent); border: 1px solid rgba(232,67,26,0.2); }
+  .risk-med { background: #fffbeb; color: #b45309; border: 1px solid rgba(180,83,9,0.2); }
+  .risk-low { background: #f0f9ff; color: #0369a1; border: 1px solid rgba(3,105,161,0.2); }
+
+  .talking-point {
+    padding: 12px 16px;
+    background: var(--paper);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ink);
+    margin-bottom: 8px;
+    border-left: 3px solid var(--accent2);
+    line-height: 1.5;
+  }
+
+  .typing-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--accent);
+    animation: blink 0.8s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 1px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── SCENE 4: FINALE ── */
+  #s4 {
+    background: var(--ink);
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .finale-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 100%, rgba(232,67,26,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 20%, rgba(37,99,212,0.08) 0%, transparent 50%);
+  }
+  .finale-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.3s forwards;
+  }
+  .finale-headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 12vw, 140px);
+    color: var(--paper);
+    line-height: 0.85;
+    text-align: center;
+    letter-spacing: 0.01em;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.5s forwards;
+  }
+  .finale-sub {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: rgba(245,240,232,0.5);
+    font-style: italic;
+    margin-top: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.9s forwards;
+  }
+  .finale-pills {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    margin-top: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.2s forwards;
+  }
+  .finale-pill {
+    padding: 8px 18px;
+    border: 1px solid rgba(245,240,232,0.15);
+    border-radius: 100px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: rgba(245,240,232,0.5);
+  }
+  .hackathon-banner {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 20px 40px;
+    background: rgba(255,255,255,0.03);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.6s forwards;
+  }
+  .hackathon-banner .hb-left {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(245,240,232,0.3);
+    letter-spacing: 0.1em;
+  }
+  .hackathon-banner .hb-right {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: rgba(245,240,232,0.15);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    position: fixed;
+    bottom: 36px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(10,10,10,0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 100px;
+    padding: 10px 16px;
+    z-index: 100;
+  }
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .nav-dot.active { background: var(--accent); width: 20px; border-radius: 3px; }
+  .nav-divider { width: 1px; height: 16px; background: rgba(255,255,255,0.1); margin: 0 4px; }
+  .nav-btn {
+    background: none; border: none;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.2s;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  .nav-btn:hover { color: white; }
+
+  /* ── PROGRESS BAR ── */
+  .progress {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: rgba(255,255,255,0.06);
+    z-index: 200;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.5s ease;
+  }
+
+  /* ── SCENE LABEL ── */
+  .scene-label {
+    position: fixed;
+    top: 24px; left: 36px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.25);
+    text-transform: uppercase;
+    z-index: 100;
+    transition: color 0.3s;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Typewriter effect */
+  .typewriter { overflow: hidden; white-space: nowrap; }
+
+  /* Animated underline */
+  .u-line {
+    position: relative;
+    display: inline-block;
+  }
+  .u-line::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width 0.6s ease;
+  }
+  .active .u-line::after { width: 100%; }
+
+  /* Staggered list animation */
+  .stagger-item {
+    opacity: 0;
+    transform: translateX(-12px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .active .stagger-item:nth-child(1) { opacity: 1; transform: none; transition-delay: 0.1s; }
+  .active .stagger-item:nth-child(2) { opacity: 1; transform: none; transition-delay: 0.2s; }
+  .active .stagger-item:nth-child(3) { opacity: 1; transform: none; transition-delay: 0.3s; }
+  .active .stagger-item:nth-child(4) { opacity: 1; transform: none; transition-delay: 0.4s; }
+  .active .stagger-item:nth-child(5) { opacity: 1; transform: none; transition-delay: 0.5s; }
+  .active .stagger-item:nth-child(6) { opacity: 1; transform: none; transition-delay: 0.6s; }
+
+  /* Generating animation */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .generating {
+    background: linear-gradient(90deg, #f5f0e8 25%, #e8dfc8 50%, #f5f0e8 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+    height: 14px;
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+<div class="scene-label" id="sceneLabel">Readie · Demo</div>
+
+<!-- SCENE 0: COLD OPEN -->
+<div class="scene active" id="s0">
+  <div class="cold-bg"></div>
+  <div class="cold-tag">Push to Prod Hackathon · Singapore 2026</div>
+  <div class="cold-headline">Stop prepping.<br><em>Start Readie.</em></div>
+  <div class="cold-sub">
+    You did great work this week.<br>
+    <strong>Don't walk in unprepared.</strong>
+  </div>
+  <div class="cold-cta">
+    <button class="play-btn" onclick="nextScene()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+    </button>
+    <span class="play-label">Watch the Demo</span>
+  </div>
+</div>
+
+<!-- SCENE 1: THE PROBLEM -->
+<div class="scene" id="s1">
+  <div class="problem-grid">
+    <div class="problem-quad">
+      <div class="num">01</div>
+      <div class="label">📧 The Flood</div>
+      <h3>"47 unread emails before the 9am."</h3>
+      <p>Your week is buried in threads. Who has time to read all of it before a meeting?</p>
+    </div>
+    <div class="problem-quad">
+      <div class="num">02</div>
+      <div class="label">🎭 The Audience</div>
+      <h3>"Your CEO needs a different story than your engineer."</h3>
+      <p>Same data. Completely different frame. You have to translate — every single time.</p>
+    </div>
+    <div class="problem-quad">
+      <div class="num">03</div>
+      <div class="label">⚡ The Blindspot</div>
+      <h3>"The risk was in the email. You just missed it."</h3>
+      <p>Buried in thread #3 of 12. You walked in without seeing it coming.</p>
+    </div>
+    <div class="problem-quad">
+      <div class="num">04</div>
+      <div class="label">⏱ The Tax</div>
+      <h3>"45 minutes prepping a 30-minute meeting."</h3>
+      <p>Every week. Every room. Time that could go to actual work.</p>
+    </div>
+    <div class="prob-center">
+      <div class="prob-center-text">
+        <em>Readie</em>
+        fixes this.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 2: THE PRODUCT (Sources) -->
+<div class="scene" id="s2">
+  <div class="demo-shell">
+    <div class="demo-sidebar">
+      <div class="sidebar-logo"><div class="dot"></div>Readie</div>
+      <div class="sidebar-section">Sources</div>
+      <div class="sidebar-item active stagger-item"><span class="icon">📧</span> Gmail</div>
+      <div class="sidebar-item stagger-item"><span class="icon">📄</span> Google Drive</div>
+      <div class="sidebar-item stagger-item"><span class="icon">💬</span> Slack (coming)</div>
+      <div class="sidebar-section">History</div>
+      <div class="sidebar-item stagger-item"><span class="icon">🗂</span> Last Week's Briefs</div>
+      <div class="sidebar-item stagger-item"><span class="icon">⭐</span> Saved Briefs</div>
+    </div>
+    <div class="demo-main">
+      <div class="demo-topbar">
+        <h2>Select Sources</h2>
+        <span class="badge live">● Gmail Connected</span>
+      </div>
+      <div class="demo-content">
+        <div class="source-card selected stagger-item" onclick="this.classList.toggle('selected')">
+          <div class="card-check">✓</div>
+          <div class="card-type">📧 Email · From: Sarah Chen (PM)</div>
+          <div class="card-title">Re: API integration timeline — URGENT</div>
+          <div class="card-preview">The backend team pushed delivery to Thursday. Client demo is still Wednesday. We need a decision on scope...</div>
+        </div>
+        <div class="source-card selected stagger-item" onclick="this.classList.toggle('selected')">
+          <div class="card-check">✓</div>
+          <div class="card-type">📧 Email · From: Marcus (Eng Lead)</div>
+          <div class="card-title">Auth bug found in prod — severity 2</div>
+          <div class="card-preview">Discovered a race condition in the OAuth flow affecting ~3% of users on mobile. Patch ready, needs QA sign-off...</div>
+        </div>
+        <div class="source-card stagger-item" onclick="this.classList.toggle('selected')">
+          <div class="card-check">✓</div>
+          <div class="card-type">📧 Email · From: Rachel (Design)</div>
+          <div class="card-title">v2 designs finalized — ready for handoff</div>
+          <div class="card-preview">All 14 screens are done and in Figma. Dev handoff notes included. Waiting on component library confirmation...</div>
+        </div>
+        <div class="source-card stagger-item" onclick="this.classList.toggle('selected')">
+          <div class="card-check">✓</div>
+          <div class="card-type">📧 Email · From: Alex (Client)</div>
+          <div class="card-title">Wednesday demo expectations + guest list</div>
+          <div class="card-preview">CFO and CTO will both be attending. They're expecting to see the reporting dashboard live. No slide decks please...</div>
+        </div>
+        <div class="source-card stagger-item" onclick="this.classList.toggle('selected')">
+          <div class="card-check">✓</div>
+          <div class="card-type">📄 Doc · Shared by: Sarah</div>
+          <div class="card-title">Q2 Project Status — Week 16</div>
+          <div class="card-preview">Overall: 🟡 At Risk. 3 of 7 milestones on track. Integration milestone showing 4-day slip...</div>
+        </div>
+        <div class="source-card stagger-item" onclick="this.classList.toggle('selected')">
+          <div class="card-check">✓</div>
+          <div class="card-type">📧 Email · From: You</div>
+          <div class="card-title">Re: Resource request for QA sprint</div>
+          <div class="card-preview">Sent to Director: requesting one additional QA engineer for the final 2 weeks. Awaiting approval...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 3: BRIEF OUTPUT -->
+<div class="scene" id="s3">
+  <div class="brief-shell">
+    <div class="brief-sidebar">
+      <div class="brief-logo"><div class="dot"></div>Readie</div>
+      <div class="meeting-type-label">Meeting Type</div>
+      <button class="meeting-type-btn active" onclick="switchBrief('customer')">
+        <span class="mt-icon">🤝</span> Customer Call
+      </button>
+      <button class="meeting-type-btn" onclick="switchBrief('1on1')">
+        <span class="mt-icon">👥</span> 1:1 with Manager
+      </button>
+      <button class="meeting-type-btn" onclick="switchBrief('sync')">
+        <span class="mt-icon">🔄</span> Team Sync
+      </button>
+      <button class="meeting-type-btn" onclick="switchBrief('review')">
+        <span class="mt-icon">📊</span> Project Review
+      </button>
+    </div>
+    <div class="brief-main">
+      <div class="brief-topbar">
+        <div class="brief-title-area">
+          <h2 id="briefTypeLabel">Customer Call Brief</h2>
+          <p>Wednesday · 2:00 PM · Alex, CFO, CTO attending</p>
+        </div>
+        <button class="generate-btn" onclick="regenerateBrief()">⟳ Regenerate</button>
+      </div>
+      <div class="brief-output">
+        <div class="brief-doc" id="briefDoc">
+          <div class="brief-doc-header">
+            <div class="brief-doc-tag">Readie · Customer Call Brief</div>
+            <div class="brief-doc-title" id="briefDocTitle">Wednesday Client Demo<br>— What You Need to Know</div>
+            <div class="brief-doc-meta">
+              <span>6 sources read</span>
+              <span>Generated in 3.2s</span>
+              <span>Meeting: Wed 2pm</span>
+            </div>
+          </div>
+          <div class="brief-doc-body" id="briefDocBody">
+            <div class="brief-section">
+              <div class="brief-section-label">⚠ Risks to Manage</div>
+              <div>
+                <span class="risk-pill risk-high">🔴 API timeline slip — 4 days</span>
+                <span class="risk-pill risk-high">🔴 Auth bug in prod (Sev-2)</span>
+                <span class="risk-pill risk-med">🟡 QA resource gap unresolved</span>
+              </div>
+              <p style="margin-top:12px;">The backend API delivery is Thursday. Demo is Wednesday. <strong>You cannot show live integration.</strong> Decide now: demo from staging, or reschedule the dashboard portion.</p>
+            </div>
+            <div class="brief-section">
+              <div class="brief-section-label">💬 Talking Points</div>
+              <div class="talking-point">Lead with design completion — Rachel's v2 screens are done and polished. This is your strongest visual moment.</div>
+              <div class="talking-point">CFO cares about reporting. Confirm you can show the dashboard in staging environment — it's there and it works.</div>
+              <div class="talking-point">Don't volunteer the API delay unless asked. If asked: "We're finalizing integration QA and it ships Thursday." True and confident.</div>
+            </div>
+            <div class="brief-section">
+              <div class="brief-section-label">🎯 Anticipated Pushback</div>
+              <h4>"When will it be fully live?"</h4>
+              <p>Answer: "Full system integration completes end of this week, with production release the following Monday." Gives you Thursday buffer.</p>
+            </div>
+            <div class="brief-section">
+              <div class="brief-section-label">✅ Wins to Highlight</div>
+              <p>14 design screens finalized. Dashboard functional in staging. Auth bug patched (shows quality discipline). Team ahead on Q2 milestone 5 of 7.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 4: FINALE -->
+<div class="scene" id="s4">
+  <div class="finale-bg"></div>
+  <div class="finale-tag">Built at Push to Prod · Singapore 2026</div>
+  <div class="finale-headline">Your week,<br>already<br>translated.</div>
+  <div class="finale-sub">Stop prepping. Start Readie.</div>
+  <div class="finale-pills">
+    <div class="finale-pill">React</div>
+    <div class="finale-pill">Claude API</div>
+    <div class="finale-pill">Gmail MCP</div>
+    <div class="finale-pill">Google Drive MCP</div>
+    <div class="finale-pill">Genspark</div>
+  </div>
+  <div class="hackathon-banner">
+    <div class="hb-left">PUSH TO PROD HACKATHON · SINGAPORE · APRIL 2026</div>
+    <div class="hb-right">READIE</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-dot active" onclick="goToScene(0)" id="dot0"></div>
+  <div class="nav-dot" onclick="goToScene(1)" id="dot1"></div>
+  <div class="nav-dot" onclick="goToScene(2)" id="dot2"></div>
+  <div class="nav-dot" onclick="goToScene(3)" id="dot3"></div>
+  <div class="nav-dot" onclick="goToScene(4)" id="dot4"></div>
+  <div class="nav-divider"></div>
+  <button class="nav-btn" onclick="prevScene()">←</button>
+  <button class="nav-btn" onclick="nextScene()">→</button>
+</div>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX - 5 + 'px';
+    cursor.style.top = e.clientY - 5 + 'px';
+  });
+
+  // Scene management
+  let current = 0;
+  const scenes = document.querySelectorAll('.scene');
+  const dots = document.querySelectorAll('.nav-dot');
+  const progressFill = document.getElementById('progressFill');
+  const sceneLabel = document.getElementById('sceneLabel');
+  const labels = ['Intro', 'The Problem', 'Add Sources', 'Your Brief', 'Readie'];
+
+  function goToScene(n) {
+    scenes[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = Math.max(0, Math.min(n, scenes.length - 1));
+    scenes[current].classList.add('active');
+    dots[current].classList.add('active');
+    progressFill.style.width = (current / (scenes.length - 1) * 100) + '%';
+    sceneLabel.textContent = `Readie · ${labels[current]}`;
+  }
+  function nextScene() { goToScene(current + 1); }
+  function prevScene() { goToScene(current - 1); }
+
+  // Keyboard nav
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextScene(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevScene(); }
+  });
+
+  // Brief switching
+  const briefs = {
+    customer: {
+      label: 'Customer Call Brief',
+      title: 'Wednesday Client Demo\n— What You Need to Know',
+      tag: 'Readie · Customer Call Brief',
+      meta: '6 sources read · Generated in 3.2s · Meeting: Wed 2pm',
+      body: `
+        <div class="brief-section">
+          <div class="brief-section-label">⚠ Risks to Manage</div>
+          <div>
+            <span class="risk-pill risk-high">🔴 API timeline slip — 4 days</span>
+            <span class="risk-pill risk-high">🔴 Auth bug in prod (Sev-2)</span>
+            <span class="risk-pill risk-med">🟡 QA resource gap unresolved</span>
+          </div>
+          <p style="margin-top:12px;">The backend API delivery is Thursday. Demo is Wednesday. <strong>You cannot show live integration.</strong> Decide now: demo from staging, or reschedule the dashboard portion.</p>
+        </div>
+        <div class="brief-section">
+          <div class="brief-section-label">💬 Talking Points</div>
+          <div class="talking-point">Lead with design completion — Rachel's v2 screens are done and polished. This is your strongest visual moment.</div>
+          <div class="talking-point">CFO cares about reporting. Confirm you can show the dashboard in staging — it's there and it works.</div>
+          <div class="talking-point">Don't volunteer the API delay unless asked. If asked: "We're finalizing integration QA and it ships Thursday."</div>
+        </div>
+        <div class="brief-section">
+          <div class="brief-section-label">🎯 Anticipated Pushback</div>
+          <h4>"When will it be fully live?"</h4>
+          <p>Answer: "Full system integration completes end of this week, with production release the following Monday."</p>
+        </div>
+        <div class="brief-section">
+          <div class="brief-section-label">✅ Wins to Highlight</div>
+          <p>14 design screens finalized. Dashboard functional in staging. Auth bug patched. Team ahead on Q2 milestone 5 of 7.</p>
+        </div>`
+    },
+    '1on1': {
+      label: '1:1 with Manager Brief',
+      title: 'Your Week at a Glance\n— Manager 1:1',
+      tag: 'Readie · 1:1 Brief',
+      meta: '6 sources read · Generated in 2.8s · Weekly sync',
+      body: `
+        <div class="brief-section">
+          <div class="brief-section-label">🚨 Escalations Needed</div>
+          <div>
+            <span class="risk-pill risk-high">🔴 QA resource request — pending approval</span>
+            <span class="risk-pill risk-med">🟡 API slip needs exec visibility</span>
+          </div>
+          <p style="margin-top:12px;">Your request for a QA engineer has been sitting with the Director for 4 days. This is the item most likely to slip the release if unresolved. Push for decision today.</p>
+        </div>
+        <div class="brief-section">
+          <div class="brief-section-label">✅ What Went Well</div>
+          <div class="talking-point">Design v2 fully delivered and handed off — 14 screens, ahead of schedule.</div>
+          <div class="talking-point">Auth bug caught and patched before client demo — shows proactive engineering culture.</div>
+        </div>
+        <div class="brief-section">
+          <div class="brief-section-label">📌 Decisions You Need</div>
+          <h4>QA resource approval</h4>
+          <p>Without it, you're running a 3-person QA pass on a 14-screen release in 6 days. Risk of undetected regressions is high.</p>
+        </div>`
+    },
+    sync: {
+      label: 'Team Sync Brief',
+      title: 'Team Sync\n— Wednesday Status',
+      tag: 'Readie · Team Sync Brief',
+      meta: '6 sources read · Generated in 2.4s · Team of 8',
+      body: `
+        <div class="brief-section">
+          <div class="brief-section-label">🔥 Blockers</div>
+          <div>
+            <span class="risk-pill risk-high">🔴 API: blocked on backend — Thursday ETA</span>
+            <span class="risk-pill risk-med">🟡 QA: needs resource sign-off</span>
+          </div>
+        </div>
+        <div class="brief-section">
+          <div class="brief-section-label">✅ Completed This Week</div>
+          <div class="talking-point">Design: All 14 screens in Figma, handoff complete — Rachel</div>
+          <div class="talking-point">Auth: Sev-2 race condition patched, pending QA sign-off — Marcus</div>
+          <div class="talking-point">Docs: Q2 Week 16 status report filed — Sarah</div>
+        </div>
+        <div class="brief-section">
+          <div class="brief-section-label">📅 This Week's Priorities</div>
+          <h4>Wednesday Client Demo — All hands on deck</h4>
+          <p>Demo from staging. Do not show the integration path until Thursday's API delivery is confirmed stable. Marcus owns the go/no-go call by Tuesday EOD.</p>
+        </div>`
+    },
+    review: {
+      label: 'Project Review Brief',
+      title: 'Q2 Week 16\n— Project Health Review',
+      tag: 'Readie · Project Review Brief',
+      meta: '6 sources read · Generated in 3.5s · Stakeholder review',
+      body: `
+        <div class="brief-section">
+          <div class="brief-section-label">📊 Overall Status</div>
+          <div>
+            <span class="risk-pill risk-med">🟡 At Risk — 4-day slip on integration milestone</span>
+          </div>
+          <p style="margin-top:12px;">5 of 7 milestones on track. Integration and QA milestones at risk due to backend delay and resourcing gap. Client delivery date not yet threatened if resolved by Thursday.</p>
+        </div>
+        <div class="brief-section">
+          <div class="brief-section-label">📈 Milestone Tracker</div>
+          <div class="talking-point">✅ M1–M3: Requirements, Design, Architecture — Complete</div>
+          <div class="talking-point">✅ M5: Frontend build — Complete (ahead of schedule)</div>
+          <div class="talking-point">🟡 M4: API Integration — 4 days behind (Thursday delivery)</div>
+          <div class="talking-point">🟡 M6: QA Sprint — Resource constrained, approval pending</div>
+        </div>
+        <div class="brief-section">
+          <div class="brief-section-label">📋 Executive Summary</div>
+          <p>Design and frontend excellence offset integration delay. Recommend approving QA resource request today to maintain delivery confidence. No client commitment is at risk if action taken this week.</p>
+        </div>`
+    }
+  };
+
+  function switchBrief(type) {
+    const b = briefs[type];
+    document.getElementById('briefTypeLabel').textContent = b.label;
+    document.getElementById('briefDocTitle').innerHTML = b.title.replace('\n', '<br>');
+    document.getElementById('briefDoc').querySelector('.brief-doc-tag').textContent = b.tag;
+    document.querySelectorAll('.brief-doc-meta span').forEach((el, i) => {
+      el.textContent = b.meta.split(' · ')[i] || '';
+    });
+
+    // Animate regeneration
+    const body = document.getElementById('briefDocBody');
+    body.innerHTML = `
+      <div class="generating" style="width:60%"></div>
+      <div class="generating" style="width:80%"></div>
+      <div class="generating" style="width:45%"></div>
+      <div class="generating" style="width:70%; margin-top:20px"></div>
+      <div class="generating" style="width:55%"></div>
+    `;
+    setTimeout(() => { body.innerHTML = b.body; }, 900);
+
+    document.querySelectorAll('.meeting-type-btn').forEach(btn => btn.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+  }
+
+  function regenerateBrief() {
+    const body = document.getElementById('briefDocBody');
+    const current = body.innerHTML;
+    body.innerHTML = `
+      <div class="generating" style="width:60%"></div>
+      <div class="generating" style="width:80%"></div>
+      <div class="generating" style="width:45%"></div>
+      <div class="generating" style="width:70%; margin-top:20px"></div>
+      <div class="generating" style="width:55%"></div>
+      <div class="generating" style="width:65%; margin-top:20px"></div>
+    `;
+    setTimeout(() => { body.innerHTML = current; }, 1000);
+  }
+
+  // Init progress
+  progressFill.style.width = '0%';
+</script>
+</body>
+</html>
